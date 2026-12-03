@@ -151,16 +151,10 @@ export default function App() {
     setGs(prev => ({ ...prev, phase: 'intro' }));
   }
 
-  function canAccessPhase(phaseKey) {
-    const order = ['wonder', 'story', 'simulate', 'play', 'reflect'];
-    const targetIdx = order.indexOf(phaseKey);
-    if (targetIdx <= 0) return true;
-    return gs.phaseComplete[order[targetIdx - 1]];
-  }
-
   function navigateToPhase(phaseKey) {
     if (gs.phase === 'intro' || gs.phase === 'results') return;
-    if (canAccessPhase(phaseKey)) updatePhase(phaseKey);
+    SFX.click();
+    updatePhase(phaseKey);
   }
 
   const showNav = gs.phase !== 'intro' && gs.phase !== 'results';
@@ -189,22 +183,20 @@ export default function App() {
             {BAR_PHASES.map((phase, i) => {
               const isActive    = phase.key === gs.phase;
               const isCompleted = gs.phaseComplete[phase.key];
-              const accessible  = canAccessPhase(phase.key);
               return (
                 <React.Fragment key={phase.key}>
-                  <div className={`journey-step ${isActive ? 'active' : isCompleted ? 'completed' : ''}`}>
-                    <button
-                      className="journey-step-dot"
-                      onClick={() => navigateToPhase(phase.key)}
-                      title={phase.label}
-                      disabled={!accessible && !isCompleted}
-                      style={{ cursor: accessible || isCompleted ? 'pointer' : 'not-allowed', border: 'none' }}
-                      aria-label={phase.label}
-                    >
+                  <button
+                    type="button"
+                    className={`journey-step ${isActive ? 'active' : isCompleted ? 'completed' : ''}`}
+                    onClick={() => navigateToPhase(phase.key)}
+                    title={phase.label}
+                    aria-label={phase.label}
+                  >
+                    <span className="journey-step-dot">
                       {isCompleted ? '✓' : phase.num}
-                    </button>
+                    </span>
                     <span className="journey-step-label">{phase.emoji} {phase.label}</span>
-                  </div>
+                  </button>
                   {i < BAR_PHASES.length - 1 && (
                     <div className={`journey-connector ${gs.phaseComplete[BAR_PHASES[i].key] ? 'filled' : ''}`} />
                   )}
