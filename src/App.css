@@ -186,58 +186,51 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .top-bar-center { display: flex; align-items: center; gap: 8px; }
 .top-bar-right  { display: flex; align-items: center; gap: 10px; }
 
-/* ===== AUDIO TOGGLE (RIGHT-CENTER) ===== */
-.audio-toggle-right-center {
-  position: fixed !important;
-  right: max(16px, calc(50vw - 540px)) !important;
-  top: 30% !important;
-  transform: translateY(-50%) !important;
-  z-index: 9999 !important;
-  width: auto !important;
-  height: 52px !important;
-  padding: 0 16px !important;
-  border-radius: 26px !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
-  background: rgba(15, 15, 55, 0.85) !important;
-  backdrop-filter: blur(16px) !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 18px rgba(92, 124, 250, 0.3) !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  cursor: pointer !important;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+/* ===== AUDIO TOGGLE (IN JOURNEY BAR NEXT TO REFLECT) ===== */
+.journey-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 14px;
+  padding: 5px 12px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
 }
 
-.audio-toggle-right-center:hover {
-  background: rgba(30, 30, 90, 0.95) !important;
-  transform: translateY(-50%) scale(1.06) !important;
-  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.5), 0 0 25px rgba(92, 124, 250, 0.5) !important;
+.journey-audio-btn:hover {
+  background: rgba(92, 124, 250, 0.25);
+  border-color: rgba(92, 124, 250, 0.6);
+  transform: scale(1.04);
 }
 
-.audio-toggle-right-center:active {
-  transform: translateY(-50%) scale(0.96) !important;
+.journey-audio-btn.muted {
+  background: rgba(239, 83, 80, 0.18);
+  border-color: rgba(239, 83, 80, 0.45);
 }
 
 .audio-toggle-icon {
-  font-size: 1.3rem;
+  font-size: 1rem;
   line-height: 1;
 }
 
 .audio-toggle-label {
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-primary);
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
   white-space: nowrap;
 }
 
-@media (max-width: 600px) {
-  .audio-toggle-right-center {
-    right: 8px !important;
-    top: 20px !important;
-    transform: none !important;
-    padding: 0 10px !important;
+@media (max-width: 920px) {
+  .journey-audio-btn {
+    margin-left: 8px;
+    padding: 5px 8px;
   }
   .audio-toggle-label {
     display: none;
@@ -1274,16 +1267,45 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 @keyframes streakPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @keyframes revealTray  { to { transform: scaleY(0); opacity: 0; } }
 @keyframes eggAppear   { to { opacity: 1; } }
+@keyframes carryOnesAnimation {
+  0%   { transform: translate(0, 80px) scale(0.8); opacity: 0; }
+  25%  { opacity: 1; transform: translate(0, 40px) scale(1.2); }
+  100% { transform: translate(-76px, -40px) scale(1); opacity: 1; }
+}
+@keyframes carryTensAnimation {
+  0%   { transform: translate(0, 80px) scale(0.8); opacity: 0; }
+  25%  { opacity: 1; transform: translate(0, 40px) scale(1.2); }
+  100% { transform: translate(-76px, -40px) scale(1); opacity: 1; }
+}
+@keyframes borrowMinusAnim {
+  0%   { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+  30%  { transform: translate(-50%, -14px) scale(1.2); opacity: 1; }
+  100% { transform: translate(-50%, -26px) scale(1); opacity: 0; }
+}
+@keyframes borrowPlusToOnesAnim {
+  0%   { transform: translate(0, 0) scale(0.8); opacity: 0; }
+  30%  { transform: translate(20px, -16px) scale(1.15); opacity: 1; }
+  100% { transform: translate(76px, 0) scale(1); opacity: 1; }
+}
+@keyframes borrowPlusToTensAnim {
+  0%   { transform: translate(0, 0) scale(0.8); opacity: 0; }
+  30%  { transform: translate(20px, -16px) scale(1.15); opacity: 1; }
+  100% { transform: translate(76px, 0) scale(1); opacity: 1; }
+}
 
 /* ===== RESPONSIVE ===== */
+@media (max-width: 920px) {
+  .home-btn strong { display: none; }
+  .home-btn { padding: 8px 12px; }
+  .journey-step-label { display: none; }
+  .journey-bar { padding: 8px 14px; }
+  .journey-connector, .phase-connector { width: 12px; }
+}
 @media (max-width: 768px) {
   .glass-card, .card { padding: 20px; }
   .question-text    { font-size: 1.1rem; }
   .mcq-options      { grid-template-columns: 1fr; }
   .cert-stats       { grid-template-columns: 1fr; }
-  .journey-bar      { padding: 8px 12px; }
-  .journey-step-label { display: none; }
-  .journey-connector, .phase-connector { width: 12px; }
   .world-map-strip  { gap: 4px; }
   .world-map-btn    { min-width: 54px; padding: 6px 8px; }
   .intro-journey-steps { flex-direction: column; gap: 8px; }

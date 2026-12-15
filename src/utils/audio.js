@@ -39,99 +39,12 @@ export function setAudioEnabled(enabled) {
   if (!enabled) stopNarration();
 }
 
-// ─── URL resolution ───────────────────────────────────────────────
-export async function getAudioUrl(text, style = 'statement') {
-  // 1. Check pre-generated audio map
+// ─── URL resolution (Offline MP3 only) ────────────────────────────
+export async function getAudioUrl(text) {
   if (audioMap[text]) {
     return audioMap[text];
   }
-
-  // 2. Try ElevenLabs API proxy
-  try {
-    const apiKey = import.meta.env.VITE_ELEVENLABS_API_KEY;
-    if (!apiKey) throw new Error('No API key');
-
-    const settings = VOICE_SETTINGS[style] || VOICE_SETTINGS.statement;
-    const response = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'xi-api-key': apiKey,
-        },
-        body: JSON.stringify({
-          text,
-          model_id: MODEL_ID,
-          voice_settings: settings,
-        }),
-      }
-    );
-
-    if (!response.ok) throw new Error('ElevenLabs API error');
-    const blob = await response.blob();
-    return URL.createObjectURL(blob);
-  } catch (_) {
-    return null; // Signal to use Web Speech API
-  }
-}
-
-// ─── FIXED: Web Speech API fallback with async voice loading ─────
-// On Chrome, getVoices() returns [] on first call — must wait for voiceschanged
-function getVoicesAsync() {
-  return new Promise((resolve) => {
-    const voices = speechSynthesis.getVoices();
-    if (voices.length > 0) {
-      resolve(voices);
-      return;
-    }
-    // Voices not loaded yet — wait for the event (fires once on Chrome)
-    const onChanged = () => {
-      speechSynthesis.removeEventListener('voiceschanged', onChanged);
-      resolve(speechSynthesis.getVoices());
-    };
-    speechSynthesis.addEventListener('voiceschanged', onChanged);
-    // Safety timeout — resolve with whatever is available after 2s
-    setTimeout(() => {
-      speechSynthesis.removeEventListener('voiceschanged', onChanged);
-      resolve(speechSynthesis.getVoices());
-    }, 2000);
-  });
-}
-
-async function speakWithWebSpeech(text, onEnd) {
-  if (!('speechSynthesis' in window)) { onEnd?.(); return; }
-
-  // Cancel any ongoing speech before starting new
-  speechSynthesis.cancel();
-
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang  = 'en-US';
-  utter.rate  = 0.92;
-  utter.pitch = 1.1;
-
-  try {
-    const voices = await getVoicesAsync();
-    // Prefer en-GB or en-US voices (clear, child-friendly)
-    const preferred = voices.find(v => v.lang === 'en-GB' && !v.localService)
-      || voices.find(v => v.lang === 'en-US' && !v.localService)
-      || voices.find(v => v.lang.startsWith('en'))
-      || voices[0];
-    if (preferred) utter.voice = preferred;
-  } catch (_) { /* use default voice */ }
-
-  utter.onend   = onEnd;
-  utter.onerror = (e) => {
-    // 'interrupted' is normal when cancel() is called — not a real error
-    if (e.error !== 'interrupted') onEnd?.();
-    else onEnd?.();
-  };
-
-  try {
-    speechSynthesis.speak(utter);
-  } catch (_) {
-    onEnd?.();
-  }
+  return null;
 }
 
 // ─── Queue management ─────────────────────────────────────────────
@@ -174,19 +87,17 @@ export async function narrate(segments, reset = false) {
         audio.onended = () => { currentAudio = null; resolve(); };
         audio.onerror = () => {
           currentAudio = null;
-          // Fallback to Web Speech API if Audio element fails
-          speakWithWebSpeech(text, resolve);
+          resolve();
         };
         const playPromise = audio.play();
         if (playPromise !== undefined) {
           playPromise.catch(() => {
-            // Auto-play was blocked — fall back to Web Speech
             currentAudio = null;
-            speakWithWebSpeech(text, resolve);
+            resolve();
           });
         }
       } else {
-        speakWithWebSpeech(text, resolve);
+        resolve();
       }
     });
 
@@ -203,9 +114,6 @@ export function stopNarration() {
     currentAudio.pause();
     currentAudio.currentTime = 0;
     currentAudio = null;
-  }
-  if ('speechSynthesis' in window) {
-    speechSynthesis.cancel();
   }
 }
 

@@ -6,11 +6,76 @@ import CarryIndicator from '../shared/CarryIndicator.jsx';
 import { SFX } from '../../utils/audio.js';
 
 const PROBLEMS = [
-  { top: 245, bot: 138, regO: true, regT: false, ansO: 3, ansT: 8, ansH: 3, total: 383, desc: "Regroup in Ones: 5 + 8 = 13 (Write 3, carry 1)" },
-  { top: 362, bot: 154, regO: false, regT: true, ansO: 6, ansT: 1, ansH: 5, total: 516, desc: "Regroup in Tens: 6 + 5 = 11 (Write 1, carry 1)" },
-  { top: 275, bot: 148, regO: true, regT: true, ansO: 3, ansT: 2, ansH: 4, total: 423, desc: "Regroup in both Ones & Tens!" },
-  { top: 123, bot: 245, regO: false, regT: false, ansO: 8, ansT: 6, ansH: 3, total: 368, desc: "No regrouping needed. Just straight column addition." },
-  { top: 439, bot: 252, regO: true, regT: false, ansO: 1, ansT: 9, ansH: 6, total: 691, desc: "Regroup in Ones: 9 + 2 = 11" }
+  {
+    top: 234,
+    bot: 158,
+    regO: true,
+    regT: false,
+    ansO: 2,
+    ansT: 9,
+    ansH: 3,
+    total: 392,
+    title: 'Story Alignment: Wei Ming & Friend’s Books',
+    context: 'Wei Ming counted 234 books and his friend brought 158 books for the Reading Fair. Add both batches in the ledger.',
+    unit: 'books',
+    desc: 'Ones regrouping: 4 + 8 = 12 (write 2, carry 1 ten)',
+  },
+  {
+    top: 275,
+    bot: 148,
+    regO: true,
+    regT: true,
+    ansO: 3,
+    ansT: 2,
+    ansH: 4,
+    total: 423,
+    title: 'Science & Math Wing Restock',
+    context: 'The Science shelf received 275 encyclopedias and the Math shelf received 148 workbooks. Calculate the total new stock.',
+    unit: 'volumes',
+    desc: 'Double regrouping: carry from Ones to Tens, and Tens to Hundreds',
+  },
+  {
+    top: 362,
+    bot: 154,
+    regO: false,
+    regT: true,
+    ansO: 6,
+    ansT: 1,
+    ansH: 5,
+    total: 516,
+    title: 'Two-Campus Library Merger',
+    context: 'North Wing has 362 Fiction novels and South Wing has 154 History books being merged into one catalog.',
+    unit: 'books',
+    desc: 'Tens regrouping: 6 + 5 = 11 tens (write 1, carry 1 hundred)',
+  },
+  {
+    top: 439,
+    bot: 252,
+    regO: true,
+    regT: false,
+    ansO: 1,
+    ansT: 9,
+    ansH: 6,
+    total: 691,
+    title: 'Book Fair Daily Revenue',
+    context: 'Morning book stall earned $439 and the afternoon stall earned $252. Reconcile the day’s total cash intake.',
+    unit: 'dollars',
+    desc: 'Ones regrouping: 9 + 2 = 11 (write 1, carry 1 ten)',
+  },
+  {
+    top: 486,
+    bot: 379,
+    regO: true,
+    regT: true,
+    ansO: 5,
+    ansT: 6,
+    ansH: 8,
+    total: 865,
+    title: 'Grade 7 Annual Drive Ledger',
+    context: 'Grade 7 collected 486 paperback books and 379 hardcover books during the charity week. Finalize the grand total.',
+    unit: 'books',
+    desc: 'Double regrouping challenge: 486 + 379 = 865',
+  },
 ];
 
 export default function ColumnAdd({ onComplete }) {
@@ -21,24 +86,28 @@ export default function ColumnAdd({ onComplete }) {
   const [carryOnes, setCarryOnes] = useState(false);
   const [carryTens, setCarryTens] = useState(false);
   const [activeColumn, setActiveColumn] = useState('O'); // 'O' | 'T' | 'H'
-  const [feedback, setFeedback] = useState('Let\'s add the ones column! What is the ones digit of the sum?');
+  const [feedback, setFeedback] = useState('');
   const [showRegroupBtn, setShowRegroupBtn] = useState(false);
 
-  // Animation triggers
   const [animCarryOnes, setAnimCarryOnes] = useState(false);
   const [animCarryTens, setAnimCarryTens] = useState(false);
 
   const problem = PROBLEMS[probIndex];
+  const topO = problem.top % 10;
+  const botO = problem.bot % 10;
+  const topT = Math.floor((problem.top % 100) / 10);
+  const botT = Math.floor((problem.bot % 100) / 10);
+  const topH = Math.floor(problem.top / 100);
+  const botH = Math.floor(problem.bot / 100);
 
   useEffect(() => {
-    // Reset state for new problem
     setStep('ones');
     setInputs({ H: '', T: '', O: '' });
     setCurrentVal('');
     setCarryOnes(false);
     setCarryTens(false);
     setActiveColumn('O');
-    setFeedback(`Let's solve ${problem.top} + ${problem.bot}. Start with the Ones column: ${problem.top % 10} + ${problem.bot % 10} = ?`);
+    setFeedback(`Start with the Ones column: ${topO} + ${botO} = ? (Enter the Ones digit of the sum)`);
     setShowRegroupBtn(false);
     setAnimCarryOnes(false);
     setAnimCarryTens(false);
@@ -46,62 +115,63 @@ export default function ColumnAdd({ onComplete }) {
 
   const handleNumChange = (val) => {
     setCurrentVal(val);
-    setInputs(prev => ({ ...prev, [activeColumn]: val }));
+    if (activeColumn) {
+      setInputs(prev => ({ ...prev, [activeColumn]: val }));
+    }
   };
 
   const handleVerify = () => {
+    if (currentVal === '') return;
     const valNum = Number(currentVal);
-    
+
     if (step === 'ones') {
-      const correctDigit = problem.ansO;
-      if (valNum === correctDigit) {
+      const onesSum = topO + botO;
+      if (valNum === problem.ansO) {
         SFX.correct();
         if (problem.regO) {
-          setFeedback('Correct! 5 + 8 = 13 (or 9 + 2 = 11). Since it is 10 or more, we must regroup! Tap the Regroup button below.');
+          setFeedback(`Correct! ${topO} + ${botO} = ${onesSum}. Write ${problem.ansO} in Ones, and tap Regroup to carry 1 Ten!`);
           setShowRegroupBtn(true);
           setStep('regroup_ones');
         } else {
-          setFeedback('Correct! Now let\'s add the Tens column.');
+          setFeedback(`Correct! ${topO} + ${botO} = ${onesSum}. Now add the Tens column: ${topT} + ${botT} = ?`);
           setStep('tens');
           setActiveColumn('T');
           setCurrentVal('');
         }
       } else {
         SFX.wrong();
-        setFeedback('Hmm, not quite. Add the ones column digits again.');
+        setFeedback(`Not quite. Add the Ones digits: ${topO} + ${botO} = ${onesSum}. Enter only the Ones digit (${problem.regO ? 'remember to regroup the 10' : ''}).`);
         setCurrentVal('');
         setInputs(prev => ({ ...prev, O: '' }));
       }
-    } 
-    else if (step === 'tens') {
-      const correctDigit = problem.ansT;
-      if (valNum === correctDigit) {
+    } else if (step === 'tens') {
+      const tensSum = topT + botT + (carryOnes ? 1 : 0);
+      if (valNum === problem.ansT) {
         SFX.correct();
         if (problem.regT) {
-          setFeedback('Correct! The sum of tens digits + carried 1 is 10 or more. We must regroup! Tap the Regroup button.');
+          setFeedback(`Correct! ${carryOnes ? '1 + ' : ''}${topT} + ${botT} = ${tensSum}. Write ${problem.ansT} in Tens, and tap Regroup to carry 1 Hundred!`);
           setShowRegroupBtn(true);
           setStep('regroup_tens');
         } else {
-          setFeedback('Correct! Finally, let\'s add the Hundreds column.');
+          setFeedback(`Correct! Now add the Hundreds column: ${topH} + ${botH} = ?`);
           setStep('hunds');
           setActiveColumn('H');
           setCurrentVal('');
         }
       } else {
         SFX.wrong();
-        setFeedback(carryOnes 
-          ? 'Not quite. Don\'t forget to add the 1 carried from the Ones column!'
-          : 'Hmm, that is not correct. Try adding the tens digits again.'
+        setFeedback(
+          carryOnes
+            ? `Not quite. Don’t forget the carried 1 Ten: 1 + ${topT} + ${botT} = ?`
+            : `Not quite. Add the Tens digits: ${topT} + ${botT} = ?`
         );
         setCurrentVal('');
         setInputs(prev => ({ ...prev, T: '' }));
       }
-    } 
-    else if (step === 'hunds') {
-      const correctDigit = problem.ansH;
-      if (valNum === correctDigit) {
+    } else if (step === 'hunds') {
+      if (valNum === problem.ansH) {
         SFX.correct();
-        setFeedback(`Fantastic! ${problem.top} + ${problem.bot} = ${problem.total}!`);
+        setFeedback(`Ledger balanced! ${problem.top} + ${problem.bot} = ${problem.total} ${problem.unit}.`);
         setStep('success');
         setActiveColumn(null);
         setTimeout(() => {
@@ -110,12 +180,13 @@ export default function ColumnAdd({ onComplete }) {
           } else {
             onComplete();
           }
-        }, 2000);
+        }, 1800);
       } else {
         SFX.wrong();
-        setFeedback(carryTens
-          ? 'Incorrect. Remember to include the 1 carried from the Tens column!'
-          : 'Incorrect. Try adding the hundreds digits again.'
+        setFeedback(
+          carryTens
+            ? `Not quite. Include the carried 1 Hundred: 1 + ${topH} + ${botH} = ?`
+            : `Not quite. Add the Hundreds digits: ${topH} + ${botH} = ?`
         );
         setCurrentVal('');
         setInputs(prev => ({ ...prev, H: '' }));
@@ -126,12 +197,9 @@ export default function ColumnAdd({ onComplete }) {
   const handleRegroupClick = () => {
     SFX.merge();
     setShowRegroupBtn(false);
-
     if (step === 'regroup_ones') {
-      // Trigger fly animation
       setAnimCarryOnes(true);
     } else if (step === 'regroup_tens') {
-      // Trigger fly animation
       setAnimCarryTens(true);
     }
   };
@@ -142,7 +210,7 @@ export default function ColumnAdd({ onComplete }) {
     setStep('tens');
     setActiveColumn('T');
     setCurrentVal('');
-    setFeedback('Perfect! 10 Ones regrouped into 1 Ten. Now add the Tens column (including the carried 1).');
+    setFeedback(`10 Ones regrouped into 1 Ten! Now add the Tens column: 1 + ${topT} + ${botT} = ?`);
   };
 
   const handleCarryTensComplete = () => {
@@ -151,7 +219,7 @@ export default function ColumnAdd({ onComplete }) {
     setStep('hunds');
     setActiveColumn('H');
     setCurrentVal('');
-    setFeedback('Great job! 10 Tens regrouped into 1 Hundred. Now add the Hundreds column (including the carried 1).');
+    setFeedback(`10 Tens regrouped into 1 Hundred! Now add the Hundreds column: 1 + ${topH} + ${botH} = ?`);
   };
 
   return (
@@ -159,11 +227,11 @@ export default function ColumnAdd({ onComplete }) {
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      gap: '20px',
+      gap: '16px',
       width: '100%',
-      maxWidth: '850px',
+      maxWidth: '860px',
       margin: '0 auto',
-      padding: '24px',
+      padding: '22px',
       background: 'rgba(255,255,255,0.03)',
       border: '1px solid rgba(255,255,255,0.08)',
       borderRadius: '24px',
@@ -171,45 +239,87 @@ export default function ColumnAdd({ onComplete }) {
       boxShadow: '0 12px 40px rgba(0,0,0,0.3)',
       position: 'relative'
     }}>
-      {/* Animation elements */}
-      {animCarryOnes && (
-        <div style={{ position: 'absolute', top: '220px', right: '40%' }}>
-          <CarryIndicator fromColumn="ones" active={animCarryOnes} onComplete={handleCarryOnesComplete} />
-        </div>
-      )}
-      {animCarryTens && (
-        <div style={{ position: 'absolute', top: '220px', right: '45%' }}>
-          <CarryIndicator fromColumn="tens" active={animCarryTens} onComplete={handleCarryTensComplete} />
-        </div>
-      )}
-
       {/* Station Title */}
       <div style={{ textAlign: 'center', width: '100%' }}>
-        <h2 style={{
-          fontSize: '22px',
-          fontWeight: '800',
-          color: '#fff',
-          fontFamily: 'var(--font-display)',
-          margin: '0 0 4px 0'
-        }}>Station B: Column Addition</h2>
         <div style={{
-          fontSize: '13px',
-          color: '#b0b0d0',
-          fontWeight: '600'
+          display: 'inline-block', padding: '4px 12px', borderRadius: '20px',
+          background: 'rgba(46,204,113,0.16)', color: '#7bed9f', fontSize: '12px', fontWeight: '800', marginBottom: '6px'
         }}>
-          Problem {probIndex + 1} of 5 — {problem.desc}
+          📒 Ledger Entry {probIndex + 1} of {PROBLEMS.length}
+        </div>
+        <h2 style={{
+          fontSize: '22px', fontWeight: '800', color: '#fff', fontFamily: 'var(--font-display)', margin: '0 0 4px 0'
+        }}>Station B: Book Fair Inventory Ledger</h2>
+        <div style={{ fontSize: '13px', color: '#b0b0d0', fontWeight: '600' }}>
+          {problem.title} — {problem.desc}
+        </div>
+      </div>
+
+      {/* Real-world Context Card with Image */}
+      <div style={{
+        width: '100%',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+        gap: '14px',
+        alignItems: 'center',
+        background: 'rgba(15, 20, 50, 0.5)',
+        border: '1px solid rgba(255,255,255,0.1)',
+        borderRadius: '16px',
+        padding: '12px'
+      }}>
+        <img
+          src="/images/sim-book-fair-ledger.jpg"
+          alt="School Book Fair Inventory Ledger Desk"
+          style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)' }}
+        />
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+          padding: '14px 16px',
+          background: 'linear-gradient(135deg, rgba(92, 124, 250, 0.22), rgba(46, 204, 113, 0.14))',
+          border: '1.5px solid rgba(255, 193, 7, 0.55)',
+          borderRadius: '14px',
+          boxShadow: '0 6px 20px rgba(0,0,0,0.25)'
+        }}>
+          <div style={{ fontSize: '12px', color: 'var(--gold)', fontWeight: '900', letterSpacing: '1px', textTransform: 'uppercase' }}>
+            📌 Question {probIndex + 1} of {PROBLEMS.length}
+          </div>
+          <p style={{ fontSize: '18px', color: '#ffffff', lineHeight: '1.5', margin: 0, fontWeight: '700' }}>
+            {problem.context}
+          </p>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '10px',
+            flexWrap: 'wrap',
+            fontSize: '20px',
+            fontFamily: 'var(--font-display)',
+            fontWeight: '900',
+            background: 'rgba(10, 12, 35, 0.65)',
+            padding: '8px 14px',
+            borderRadius: '10px',
+            border: '1px solid rgba(255,255,255,0.14)',
+            alignSelf: 'flex-start'
+          }}>
+            <span style={{ color: '#82b1ff' }}>{problem.top}</span>
+            <span style={{ color: '#fff' }}>+</span>
+            <span style={{ color: '#82b1ff' }}>{problem.bot}</span>
+            <span style={{ color: '#fff' }}>=</span>
+            <span style={{ color: 'var(--gold)' }}>{step === 'success' ? `${problem.total} ${problem.unit}` : `? ${problem.unit}`}</span>
+          </div>
         </div>
       </div>
 
       {/* Feedback bar */}
       <div style={{
-        background: 'rgba(255, 255, 255, 0.05)',
-        border: '1.5px solid rgba(255,255,255,0.1)',
+        background: step === 'success' ? 'rgba(46,204,113,0.16)' : 'rgba(255, 255, 255, 0.05)',
+        border: `1.5px solid ${step === 'success' ? '#2ecc71' : 'rgba(255,255,255,0.1)'}`,
         borderRadius: '12px',
-        padding: '12px 20px',
+        padding: '10px 18px',
         width: '100%',
-        color: '#e0e0ff',
-        fontSize: '15px',
+        color: step === 'success' ? '#a3f7c4' : '#e0e0ff',
+        fontSize: '14.5px',
         fontWeight: '600',
         textAlign: 'center',
         minHeight: '44px',
@@ -227,12 +337,23 @@ export default function ColumnAdd({ onComplete }) {
         flexWrap: 'wrap',
         justifyContent: 'center',
         alignItems: 'center',
-        gap: '40px',
+        gap: '32px',
         width: '100%',
-        marginTop: '10px'
+        marginTop: '4px'
       }}>
-        {/* Grid Column */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
+        {/* Grid Column (relative wrapper for CarryIndicator) */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', position: 'relative' }}>
+          {animCarryOnes && (
+            <div style={{ position: 'absolute', top: '80px', right: '32px', pointerEvents: 'none', zIndex: 60 }}>
+              <CarryIndicator fromColumn="ones" active={animCarryOnes} onComplete={handleCarryOnesComplete} />
+            </div>
+          )}
+          {animCarryTens && (
+            <div style={{ position: 'absolute', top: '80px', left: '50%', pointerEvents: 'none', zIndex: 60 }}>
+              <CarryIndicator fromColumn="tens" active={animCarryTens} onComplete={handleCarryTensComplete} />
+            </div>
+          )}
+
           <ColumnGrid
             topNumber={problem.top}
             bottomNumber={problem.bot}
@@ -264,7 +385,7 @@ export default function ColumnAdd({ onComplete }) {
                 gap: '8px'
               }}
             >
-              🔄 Regroup!
+              🔄 Regroup & Carry 1!
             </button>
           )}
         </div>
@@ -276,7 +397,7 @@ export default function ColumnAdd({ onComplete }) {
             onChange={handleNumChange}
             onSubmit={handleVerify}
             max={9}
-            disabled={showRegroupBtn || step === 'success'}
+            disabled={showRegroupBtn || step === 'success' || animCarryOnes || animCarryTens}
           />
         </div>
       </div>

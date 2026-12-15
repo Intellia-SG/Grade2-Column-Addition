@@ -164,19 +164,6 @@ export default function App() {
       <FloatingNumbers />
       <div className="app-container">
 
-        {/* ─── Sound / Audio Toggle (RIGHT-CENTER OF THE SCREEN - Only in lesson phases) ─── */}
-        {gs.phase !== 'intro' && (
-          <button
-            className="audio-toggle-btn audio-toggle-right-center"
-            onClick={() => { SFX.click(); setAudioOn(a => !a); }}
-            aria-label={audioOn ? 'Mute audio' : 'Enable audio'}
-            title={audioOn ? 'Mute Audio Narration' : 'Enable Audio Narration'}
-          >
-            <span className="audio-toggle-icon">{audioOn ? '🔊' : '🔇'}</span>
-            <span className="audio-toggle-label">{audioOn ? 'Sound ON' : 'Muted'}</span>
-          </button>
-        )}
-
         {/* ─── Journey bar (fixed top-center) ─── */}
         {showNav && (
           <nav className="journey-bar" aria-label="Lesson phases">
@@ -203,6 +190,16 @@ export default function App() {
                 </React.Fragment>
               );
             })}
+            <button
+              type="button"
+              className={`journey-audio-btn ${audioOn ? 'on' : 'muted'}`}
+              onClick={() => { SFX.click(); setAudioOn(a => !a); }}
+              aria-label={audioOn ? 'Mute audio' : 'Enable audio'}
+              title={audioOn ? 'Mute Audio Narration' : 'Enable Audio Narration'}
+            >
+              <span className="audio-toggle-icon">{audioOn ? '🔊' : '🔇'}</span>
+              <span className="audio-toggle-label">{audioOn ? 'Sound ON' : 'Muted'}</span>
+            </button>
           </nav>
         )}
 

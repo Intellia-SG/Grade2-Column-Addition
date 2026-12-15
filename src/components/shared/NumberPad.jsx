@@ -1,5 +1,5 @@
 // src/components/shared/NumberPad.jsx
-import React from 'react';
+import React, { useEffect } from 'react';
 import { SFX } from '../../utils/audio.js';
 
 export default function NumberPad({
@@ -12,7 +12,7 @@ export default function NumberPad({
   const handleDigit = (digit) => {
     if (disabled) return;
     SFX.click();
-    const str = String(value || '');
+    const str = String(value ?? '');
     if (str.length >= String(max).length) return;
     onChange(str === '0' ? String(digit) : str + digit);
   };
@@ -20,7 +20,7 @@ export default function NumberPad({
   const handleBackspace = () => {
     if (disabled) return;
     SFX.click();
-    const str = String(value || '');
+    const str = String(value ?? '');
     if (str.length <= 1) {
       onChange('');
     } else {
@@ -39,6 +39,25 @@ export default function NumberPad({
     SFX.click();
     if (onSubmit) onSubmit();
   };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (disabled) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        handleDigit(Number(e.key));
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        handleOK();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 

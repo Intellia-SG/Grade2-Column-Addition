@@ -11,9 +11,9 @@ import {
 } from '../../utils/narration.js';
 
 const STATIONS = [
-  { id: 1, label: '🧱 Block Builder', emoji: '🧱', desc: 'Build 3-digit numbers using Base-10 blocks' },
-  { id: 2, label: '➕ Column Addition', emoji: '➕', desc: 'Add numbers step by step and learn to regroup' },
-  { id: 3, label: '➖ Column Subtraction', emoji: '➖', desc: 'Subtract numbers step by step and learn to borrow' },
+  { id: 1, label: '📦 Book Crate Packer', emoji: '📦', desc: 'Pack Wei Ming’s books into 100s, 10s, and 1s' },
+  { id: 2, label: '📒 Inventory Ledger', emoji: '📒', desc: 'Add book batches & revenue with regrouping' },
+  { id: 3, label: '🚚 Stock Dispatch', emoji: '🚚', desc: 'Subtract dispatched stock with borrowing' },
 ];
 
 const NARRATIONS = [simulateStation1Intro, simulateStation2Intro, simulateStation3Intro];

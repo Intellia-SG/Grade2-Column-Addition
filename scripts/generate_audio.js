@@ -19,8 +19,11 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT      = path.resolve(__dirname, '..');
 
-// ─── Load API key from .env.local ────────────────────────────────
+// ─── Load API key from env or .env.local ─────────────────────────
 function loadEnv() {
+  if (process.env.VITE_ELEVENLABS_API_KEY) {
+    return process.env.VITE_ELEVENLABS_API_KEY.trim();
+  }
   const envPath = path.join(ROOT, '.env.local');
   if (!fs.existsSync(envPath)) {
     console.error('❌  .env.local not found. Create it with VITE_ELEVENLABS_API_KEY=your_key');
@@ -56,51 +59,35 @@ const VOICE_SETTINGS = {
 // Each entry must exactly match the text shown in the corresponding UI component.
 const phrases = [
   // Wonder phase
-  { text: "A hawker uncle has one hundred fishballs on each tray.", style: 'statement' },
-  { text: "He has three full trays. How many fishballs is that?", style: 'question' },
-  { text: "Hmm... can you figure it out before we open the trays?", style: 'thinking' },
+  { text: "Are you ready for a counting adventure with Wei Ming?", style: 'question' },
+  { text: "Today we will learn how to add and subtract numbers all the way up to one thousand!", style: 'statement' },
+  { text: "Wei Ming baked three hundred and forty-seven muffins. He sold one hundred and eighty-five. How many are still in the shop?", style: 'question' },
+  { text: "That is a BIG number challenge! Can you crack the column code with Wei Ming?", style: 'emphasis' },
 
-  // Story panel 1
-  { text: "Mei Ling goes to the wet market with her grandmother every Saturday.", style: 'statement' },
-  { text: "Today they are counting eggs for a big order!", style: 'statement' },
+  // Story panels 1–7
+  { text: "Wei Ming has two hundred and thirty-four books. His friend has one hundred and fifty-eight books.", style: 'statement' },
+  { text: "How many books does Wei Ming have altogether? Let's use the column method to find out!", style: 'question' },
+  { text: "First, we line up the numbers in columns. Hundreds under hundreds, Tens under tens, Ones under ones.", style: 'instruction' },
+  { text: "We always start with the ones column first. Four ones plus eight ones equals twelve ones. That is more than nine!", style: 'emphasis' },
+  { text: "When we have ten or more ones, we regroup! Ten ones become one ten. We write two in the ones column and carry one to the tens.", style: 'emphasis' },
+  { text: "Now add the tens. One carried, plus three, plus five equals nine. Write nine in the tens column.", style: 'statement' },
+  { text: "Finally the hundreds. Two plus one equals three hundred. Two hundred and thirty-four plus one hundred and fifty-eight equals three hundred and ninety-two. Amazing job, Wei Ming!", style: 'statement' },
 
-  // Story panel 2
-  { text: "One full tray has one hundred eggs.", style: 'statement' },
-  { text: "That is ONE HUNDRED. We write it as 100.", style: 'emphasis' },
-  { text: "It has the digit 1 in the hundreds place, and zeros in the tens and ones places.", style: 'statement' },
-
-  // Story panel 3
-  { text: "Two trays have two hundred eggs. Three trays have three hundred eggs.", style: 'statement' },
-  { text: "We are counting in hundreds: one hundred, two hundred, three hundred, all the way to one thousand!", style: 'statement' },
-
-  // Story panel 4
-  { text: "Mei Ling finds two full trays, three rows of ten, and five single eggs.", style: 'statement' },
-  { text: "That gives us two hundred and thirty-five eggs altogether!", style: 'emphasis' },
-
-  // Story panel 5
-  { text: "Two hundred and thirty-five is written as 235.", style: 'statement' },
-  { text: "In expanded form: 200 plus 30 plus 5 equals 235.", style: 'statement' },
-  { text: "Now YOU can build any number up to one thousand!", style: 'celebration' },
-
-  // Simulate station 1
-  { text: "Let's build numbers using hundreds, tens, and ones blocks!", style: 'instruction' },
-  { text: "Drag the blue hundred flats, orange ten rods, and green unit cubes to make the target number.", style: 'instruction' },
-
-  // Simulate station 2
-  { text: "Now let's fill in the place value chart.", style: 'instruction' },
-  { text: "How many hundreds, tens, and ones does this number have?", style: 'question' },
-
-  // Simulate station 3
-  { text: "Great work! Now let's place numbers on the number line and compare them.", style: 'instruction' },
-  { text: "Which number is greater? Look at the hundreds digit first!", style: 'question' },
+  // Simulate stations 1–3
+  { text: "Let us help Wei Ming build the numbers using base-ten blocks. Drag the hundreds flats, tens rods, and ones cubes into the correct columns.", style: 'instruction' },
+  { text: "Now let us add the columns one at a time. Start with the ones! The ones add up to more than nine. Time to regroup! Press the regroup button.", style: 'instruction' },
+  { text: "Well done! Now let us try subtraction with Wei Ming. When the top digit is smaller, we need to borrow. Press borrow to take one ten from the tens column!", style: 'instruction' },
 
   // Practice feedback
-  { text: "Brilliant! You know your hundreds!", style: 'celebration' },
-  { text: "Let's look at the place value chart again!", style: 'encouragement' },
+  { text: "Can you solve this question?", style: 'question' },
+  { text: "Fantastic Work! That's correct!", style: 'celebration' },
+  { text: "Brilliant! Your column method is perfect!", style: 'celebration' },
+  { text: "Hmm, not quite! Let us check our columns again.", style: 'encouragement' },
+  { text: "Remember, always add the ones first, then the tens, then the hundreds.", style: 'thinking' },
 
   // Reflect phase
-  { text: "What does the hundreds digit in a number tell us?", style: 'question' },
-  { text: "Think about the egg trays from the story. Can you explain it?", style: 'thinking' },
+  { text: "You and Wei Ming have done something incredible today. You learned to add and subtract hundreds!", style: 'celebration' },
+  { text: "Can you explain how regrouping works in your own words?", style: 'question' },
 ];
 
 // ─── Helpers ─────────────────────────────────────────────────────
